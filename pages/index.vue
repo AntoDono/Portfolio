@@ -83,7 +83,7 @@ useHead({
         },
         "description": "Full Stack Developer and AI Engineer specializing in web development, machine learning, and innovative applications. Winner of HackMIT 2025, BigRedHacks 2025, and multiple hackathons.",
         "sameAs": [
-          "https://www.linkedin.com/in/youwei-zhen-a8b662213",
+          "https://www.linkedin.com/in/youwei-zhen",
           "https://github.com/youweizhen"
         ],
         "knowsAbout": [
