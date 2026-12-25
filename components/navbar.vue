@@ -10,6 +10,7 @@
             <div class="navbar-menu desktop-menu">
                 <nuxt-link to="/" class="nav-link">Home</nuxt-link>
                 <nuxt-link to="/#about" class="nav-link">About</nuxt-link>
+                <nuxt-link to="/#experience" class="nav-link">Journey</nuxt-link>
                 <nuxt-link to="/projects" class="nav-link">Projects</nuxt-link>
                 <a href="/resume.pdf" target="_blank" class="nav-link">Resume</a>
                 <a href="mailto:youwei_zhen@brown.edu" class="nav-link">Contact</a>
@@ -27,6 +28,7 @@
         <div class="mobile-menu" :class="{ 'active': active }" ref="mobile-menu">
             <nuxt-link to="/" class="mobile-nav-link" @click="activate">Home</nuxt-link>
             <nuxt-link to="/#about" class="mobile-nav-link" @click="activate">About</nuxt-link>
+            <nuxt-link to="/#experience" class="mobile-nav-link" @click="activate">Journey</nuxt-link>
             <nuxt-link to="/projects" class="mobile-nav-link" @click="activate">Projects</nuxt-link>
             <a href="/resume.pdf" target="_blank" class="mobile-nav-link" @click="activate">Resume</a>
             <a href="mailto:youwei_zhen@brown.edu" class="mobile-nav-link" @click="activate">Contact</a>

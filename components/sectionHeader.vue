@@ -25,40 +25,34 @@ const props = defineProps({
         type: String,
         default: "Section Text"
     },
+    start: {
+        type: String,
+        default: 'top center'
+    },
     direction: {
         type: String,
         default: 'N'
     }
 })
 
-onMounted(()=>{
-
-    gsap.set(
-        appear.value,
-        {
-            x: props.direction == 'W' ? appear.value.offsetWidth : props.direction == 'E' ? -appear.value.offsetWidth : 0,
-            y: props.direction == 'N' ? appear.value.offsetHeight : props.direction == 'S' ? -appear.value.offsetHeight : 0
-        }
-    )
-
-    gsap.to(
-        appear.value,
-        {
+let media
+onMounted(() => {
+    media = gsap.matchMedia()
+    media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from(appear.value, {
             scrollTrigger: {
                 trigger: container.value,
-                markers: false,
-                start: "top center",
-                end: "bottom center",
-                toggleActions: "play none none none",
+                start: props.start,
+                once: true
             },
-            y: 0,
-            x: 0,
-            ease: "power1.inOut"
-        }
-    )
+            xPercent: props.direction === 'W' ? 100 : props.direction === 'E' ? -100 : 0,
+            yPercent: props.direction === 'N' ? 100 : props.direction === 'S' ? -100 : 0,
+            ease: 'power1.inOut'
+        })
+    })
 })
 
-
+onBeforeUnmount(() => media?.revert())
 </script>
 
 

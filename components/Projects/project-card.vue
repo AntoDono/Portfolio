@@ -10,9 +10,30 @@
 
             <!-- Image Section -->
             <div class="project-image-section mobile-middle">
-                <div class="project-image-wrapper">
-                    <img :src="`/projects/${image}`" class="project-image" :alt="image_name">
-                </div>
+                <button
+                    type="button"
+                    class="project-image-wrapper"
+                    :aria-busy="imageState === 'loading'"
+                    :disabled="imageState !== 'ready'"
+                    :aria-label="imageState === 'error' ? 'Preview unavailable' : `Expand ${title} preview`"
+                    aria-haspopup="dialog"
+                    @click="$emit('preview')"
+                >
+                    <span v-if="imageState === 'error'" class="text-white/60">Preview unavailable</span>
+                    <img
+                        v-else
+                        ref="preview"
+                        :src="`/projects/${image}`"
+                        :loading="loading"
+                        class="project-image"
+                        :alt="image_name"
+                        @load="imageState = 'ready'"
+                        @error="imageState = 'error'"
+                    >
+                    <svg v-if="imageState === 'ready'" class="expand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6"/>
+                    </svg>
+                </button>
                 <div class="project-link">
                     <a :href="link" target="_blank" class="link-button">
                         View Project
@@ -42,10 +63,15 @@
 <script>
 export default {
     name: "project-card",
+    emits: ['preview'],
     props: {
         image: {
             type: String,
             default: "Image Name"
+        },
+        loading: {
+            type: String,
+            default: "lazy"
         },
         image_name: {
             type: String,
@@ -80,6 +106,16 @@ export default {
             default: false
         }
     },
+    data() {
+        return { imageState: 'loading' }
+    },
+    mounted() {
+        // Cached images can finish before Vue attaches the event handlers.
+        const preview = this.$refs.preview
+        if (preview.complete) {
+            this.imageState = preview.naturalWidth ? 'ready' : 'error'
+        }
+    },
     methods: {
         getTagClass(index) {
             const classes = ['tag-blue', 'tag-purple', 'tag-cyan', 'tag-orange', 'tag-teal', 'tag-pink'];
@@ -111,6 +147,8 @@ export default {
 .project-image-section {
     grid-column: 1;
     grid-row: 1 / 3;
+    width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 1rem;
@@ -138,14 +176,32 @@ export default {
 }
 
 .project-image-wrapper {
+    width: 100%;
     position: relative;
+    display: grid;
+    place-items: center;
     overflow: hidden;
     border-radius: 12px;
     aspect-ratio: 16 / 10;
-    cursor: pointer;
+    background: var(--secondary);
+}
+
+.project-image-wrapper[aria-busy="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 25%, rgb(255 255 255 / 9%), transparent 75%);
+    animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
 }
 
 .project-image {
+    position: absolute;
+    color: transparent;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -153,7 +209,23 @@ export default {
     border-radius: 12px;
 }
 
-.project-image-wrapper:hover .project-image {
+.project-image-wrapper:enabled {
+    cursor: zoom-in;
+}
+
+.expand-icon {
+    position: absolute;
+    bottom: 0.75rem;
+    right: 0.75rem;
+    width: 2.25rem;
+    padding: 0.5rem;
+    color: white;
+    background: rgb(10 10 10 / 80%);
+    border-radius: 0.5rem;
+    border: 1px solid rgb(255 255 255 / 30%);
+}
+
+.project-image-wrapper:enabled:hover .project-image {
     transform: scale(1.05);
 }
 

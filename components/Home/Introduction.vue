@@ -2,7 +2,7 @@
     <article class="h-auto bg-transparent flex justify-center items-start z-20 relative">
         <div class="flex justify-around items-center w-[80vw] flex-wrap border-2 border-white pt-10 pb-10">
             <div class="pic-border pb-10 flex">
-                <img src="~/assets/images/youwei.jpeg" class="pic rounded-xl" alt="picture of youwei zhen" />
+                <img src="~/assets/images/youwei.jpeg" width="2800" height="2800" class="pic rounded-xl" alt="picture of youwei zhen" />
             </div>
             <div class="w-[500px] basis-auto pl-4" ref="description">
                 <h3 class="text-white text-[3rem] font-bogart text-left">I'm Youwei Zhen.</h3>

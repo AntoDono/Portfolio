@@ -19,26 +19,25 @@
                 </div>
                 <Popup :show="t0" direction="E">
                     <div class="experience flex flex-col items-center gap-1.5 text-center font-fenix max-w-[92vw]">
-                        <p class="text-[4vmin] sm:text-[3.5vmin] leading-snug">
-                            <span class="text-white/95">SWE Intern</span>
-                            <span class="text-accent1"> @ </span>
+                        <a
+                            class="text-[4vmin] sm:text-[3.5vmin] text-white/95 leading-snug hover:text-accent1 focus-visible:text-accent1 transition-colors"
+                            href="mailto:youwei_zhen@brown.edu?subject=Let%27s%20fix%20that"
+                            title="Let's fix that"
+                        >Unemployed 😋</a>
+                        <p class="text-[3.2vmin] sm:text-[2.75vmin] text-white/50 leading-snug">
+                            Prev @
                             <a
-                                class="experience-link experience-link--highlight"
+                                class="experience-link"
                                 href="https://www.amazon.com/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >Amazon</a>
-                        </p>
-                        <p class="text-[3.2vmin] sm:text-[2.75vmin] text-white/40 leading-snug flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5">
-                            <span class="text-white/25 text-[2.6vmin] sm:text-[2.25vmin] tracking-[0.2em] uppercase">Previously</span>
-                            <span class="hidden sm:inline text-white/20" aria-hidden="true">·</span>
+                            >Amazon</a>,
                             <a
                                 class="experience-link"
                                 href="https://www.spacex.com/"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                            >SpaceX</a>
-                            <span class="text-white/25" aria-hidden="true">·</span>
+                            >SpaceX</a>,
                             <a
                                 class="experience-link"
                                 href="https://www.refine.dev/"
@@ -133,16 +132,6 @@ const sleep = (milliseconds) => {
 }
 
 .experience-link:hover {
-    color: var(--hover_link);
-    text-decoration-color: rgb(22 170 255 / 0.45);
-}
-
-.experience-link--highlight {
-    color: #16aaff;
-    text-decoration-color: rgb(22 170 255 / 0.35);
-}
-
-.experience-link--highlight:hover {
     color: var(--hover_link);
     text-decoration-color: rgb(22 170 255 / 0.45);
 }

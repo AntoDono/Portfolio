@@ -72,10 +72,6 @@ useHead({
         "url": "https://youweizhen.com",
         "image": "https://youweizhen.com/og-image.png",
         "jobTitle": ["Full Stack Developer", "AI Engineer", "Machine Learning Engineer"],
-        "worksFor": {
-          "@type": "Organization",
-          "name": "Refine.Dev"
-        },
         "alumniOf": {
           "@type": "EducationalOrganization",
           "name": "Brown University",
