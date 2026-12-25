@@ -1,16 +1,14 @@
 <template>
-    <div class="flex justify-center flex-row items-center gap-x-4 highlight">
-        <label class="text-white text-2xl font-bogart order-2">{{ text }}</label>
-        <div ref="flip-part">
-            <nuxt-link :to="path">
-                <img class="h-8 w-8 rotate-180" src="~/assets/images/pageselect.png" alt="select arrow"/>
-            </nuxt-link>
-        </div>
-    </div>
+    <nuxt-link :to="path" class="page-link font-montserrat" :class="{ back: !flip }">
+        <span class="hint">{{ flip ? 'Next' : 'Back' }}</span>
+        <span class="name font-uni">{{ text }}</span>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M4 12h16m-6-6 6 6-6 6" />
+        </svg>
+    </nuxt-link>
 </template>
 
 <script>
-
 export default {
     name: "navigatebutton",
     props: {
@@ -22,49 +20,65 @@ export default {
             type: String,
             default: "Default Placeholder"
         },
+        // true points forward (next page), false points back
         flip: {
             type: Boolean,
             default: false
         }
-    },
-    methods: {
-        update(){
-            if (this.flip) this.$refs['flip-part'].classList.add("flip")
-            else if (!this.flip) this.$refs['flip-part'].classList.remove("flip")
-        }
-    },
-    watch:{
-        flip(){
-            this.update()
-        }
-    },
-    mounted(){
-        this.update()
     }
 }
-
 </script>
 
 <style scoped>
-.flip{
-    order: 2;
+.page-link {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    padding: 1.75rem 0;
+    color: white;
+    border-top: 1px solid rgb(255 255 255 / 16%);
+    transition: color 0.2s ease;
+}
+
+.hint {
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 45%);
+}
+
+.name {
+    font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+svg {
+    margin-left: auto;
+    transition: transform 0.25s ease;
+}
+
+.back svg {
+    order: -1;
+    margin-left: 0;
     transform: rotate(180deg);
 }
 
-.highlight{
-    animation: 1.5s enlarge infinite ease-in-out;
+.back .name {
+    margin-left: auto;
+    order: 2;
 }
 
-@keyframes enlarge{
-  0%{
-    transform: scale(115%);
-  }
-  50%{
-    transform: scale(100%);
-  }
-  100%{
-    transform: scale(115%);
-  }
+.page-link:hover {
+    color: var(--hover_link);
 }
 
+.page-link:hover svg {
+    transform: translateX(6px);
+}
+
+.back:hover svg {
+    transform: rotate(180deg) translateX(6px);
+}
 </style>

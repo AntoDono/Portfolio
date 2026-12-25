@@ -11,20 +11,9 @@ module.exports = {
     theme:{
       extend: {
         fontFamily:{
-          'athene': ['Athene', 'Georgia', 'serif'],
-          'voga': ['Voga', 'Georgia', 'serif'],
           'fenix': ['Fenix', 'Georgia', 'serif'],
-          'aileron': ['Aileron', 'Arial', 'Helvetica', 'sans-serif'],
           'montserrat': ['Montserrat', 'Arial', 'Helvetica', 'sans-serif'],
-          'moderne': ['Moderne', 'Arial', 'Helvetica', 'sans-serif'],
-          "chelsea": ['Chelsea', 'Arial', 'Helvetica', 'sans-serif'],
-          "neovixbold": ['NeovixBold', 'Arial Black', 'sans-serif'],
-          "bogart": ['Bogart', 'Montserrat', 'Arial', 'Helvetica', 'sans-serif'],
-          "sf": ['SF', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-          "avenir": ['Avenir', 'Arial', 'Helvetica', 'sans-serif'],
-          "orbitron": ['Orbitron', 'Arial', 'sans-serif'],
-          "orbitronbold": ['OrbitronBold', 'Arial Black', 'sans-serif'],
-          "phantom": ['Phantom', 'Arial', 'sans-serif'],
+          "bogart": ['Bogart', 'Fenix', 'Georgia', 'serif'],
           "uni": ['UniSans', 'Arial', 'sans-serif'],
           "bbhs": ['bbhs', 'Arial', 'Helvetica', 'sans-serif']
         },

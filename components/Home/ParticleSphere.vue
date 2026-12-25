@@ -24,206 +24,202 @@ var scene, camera, renderer,particleSphere;
 const animationTimeline = gsap.timeline()
 
 const rendererReady = ref(false)
-const name = ref(false) // name state
 const sensitivity = 0.003
-const total_nodes = 150
-const new_lines = 15 // number of animated lines to spawn per second
 
-// Store vertices and animated lines
-var globalVertices = []
-var animatedLines = []
+// Network shape: an outer shell of neurons wired to a smaller inner layer.
+const total_nodes = 150
+const inner_nodes = 40
+const neighbours = 3 // synapses per neuron to its nearest neighbours
+
+// Signal behaviour
+const seedInterval = 240 // ms between spontaneous firings
+const pulseSpeed = 0.024 // world units per ms, so long synapses take longer
+const pulseTail = 0.45 // trailing length as a fraction of the synapse
+const pulseThickness = 2
+const maxPulses = 70
+const maxHops = 4 // how far one firing can cascade
+const cascadeChance = 0.6
+const decayTime = 650 // ms for a fired neuron to cool down
+const tapEffectDuration = 700
+const tapEffectThickness = 1.5
+
+const restColor = new THREE.Color('#1a8fc0')
+const firedColor = new THREE.Color('#ffffff')
+const scratchColor = new THREE.Color()
+
+var nodes = [] // neuron positions
+var adjacency = [] // neuron index -> connected neuron indices
+var activation = null // per-neuron heat, 1 = just fired
+var nodeColors = null
+var pulses = []
 var tapEffects = []
-var lastLineSpawnTime = 0
-const lineAnimationDuration = 1000 // 1 second animation duration in ms
-const lineThickness = 3 // thickness of the animated lines
-const tapEffectDuration = 800 // tap effect duration in ms
-const tapEffectThickness = 3 // thickness of the tap effect circle
+var lastSeedTime = 0
+var lastFrameTime = 0
 
 const render_loop = (time) => {
+    const delta = Math.min(time - lastFrameTime, 100)
+    lastFrameTime = time
 
     particleSphere.rotation.x = time / 5000;
     particleSphere.rotation.y = time / 5000;
-    
-    // Spawn new animated lines every 1 second
-    if (globalVertices.length > 0 && time - lastLineSpawnTime > 1000) {
-        for (let i = 0; i < new_lines; i++) {
-            spawnAnimatedLine(time)
-        }
-        lastLineSpawnTime = time
+
+    // A random neuron fires on its own and the signal spreads from there.
+    if (nodes.length > 0 && time - lastSeedTime > seedInterval) {
+        const from = Math.floor(Math.random() * nodes.length)
+        const targets = adjacency[from]
+        activate(from)
+        firePulse(from, targets[Math.floor(Math.random() * targets.length)], time, 0)
+        lastSeedTime = time
     }
-    
-    // Update and remove animated lines
-    updateAnimatedLines(time)
-    
-    // Update tap effects
+
+    updatePulses(time)
+    coolNodes(delta)
     updateTapEffects(time)
-    
+
     renderer.render(scene, camera);
 }
 
-const spawnAnimatedLine = (currentTime) => {
-    // Pick two random vertices
-    const indexA = Math.floor(Math.random() * globalVertices.length)
-    let indexB = Math.floor(Math.random() * globalVertices.length)
-    while (indexB === indexA) {
-        indexB = Math.floor(Math.random() * globalVertices.length)
+const activate = (index) => {
+    activation[index] = 1
+}
+
+const coolNodes = (delta) => {
+    let changed = false
+    for (let i = 0; i < activation.length; i++) {
+        if (activation[i] <= 0) continue
+        activation[i] = Math.max(0, activation[i] - delta / decayTime)
+        scratchColor.copy(restColor).lerp(firedColor, activation[i])
+        nodeColors.setXYZ(i, scratchColor.r, scratchColor.g, scratchColor.b)
+        changed = true
     }
-    
-    const vertexA = globalVertices[indexA]
-    const vertexB = globalVertices[indexB]
-    
-    // Create line geometry with Line2
-    const lineGeometry = new LineGeometry()
-    const positions = [vertexA.x, vertexA.y, vertexA.z, vertexA.x, vertexA.y, vertexA.z] // Start at same position
-    lineGeometry.setPositions(positions)
-    
-    const lineMaterial = new LineMaterial({ 
-        color: 0x5bd9fc, 
-        linewidth: lineThickness,
-        transparent: true, 
-        opacity: 0.8,
+    if (changed) nodeColors.needsUpdate = true
+}
+
+const firePulse = (from, to, currentTime, hops) => {
+    if (pulses.length >= maxPulses) return
+
+    const a = nodes[from]
+    const b = nodes[to]
+    const geometry = new LineGeometry()
+    geometry.setPositions([a.x, a.y, a.z, a.x, a.y, a.z])
+
+    const material = new LineMaterial({
+        color: 0x7fe3ff,
+        linewidth: pulseThickness,
+        transparent: true,
+        opacity: 0.95,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
         resolution: new THREE.Vector2(size.width, size.height)
     })
-    const line = new Line2(lineGeometry, lineMaterial)
-    
+    const line = new Line2(geometry, material)
     particleSphere.add(line)
-    
-    // Random delay between 0 and 0.5 times the animation duration
-    const randomDelay = Math.random() * lineAnimationDuration * 0.5
-    
-    animatedLines.push({
-        line: line,
-        geometry: lineGeometry,
-        vertexA: vertexA,
-        vertexB: vertexB,
+
+    pulses.push({
+        line, geometry, a, b, from, to, hops,
         startTime: currentTime,
-        duration: lineAnimationDuration,
-        delay: randomDelay
+        duration: a.distanceTo(b) / pulseSpeed,
+        arrived: false
     })
 }
 
-const updateAnimatedLines = (currentTime) => {
-    for (let i = animatedLines.length - 1; i >= 0; i--) {
-        const animLine = animatedLines[i]
-        const elapsed = currentTime - animLine.startTime
-        
-        // Check if delay has elapsed
-        if (elapsed < animLine.delay) {
-            // Line is still invisible during delay
-            animLine.line.visible = false
-            continue
+const updatePulses = (currentTime) => {
+    for (let i = pulses.length - 1; i >= 0; i--) {
+        const pulse = pulses[i]
+        const progress = (currentTime - pulse.startTime) / pulse.duration
+        const head = Math.min(progress, 1)
+        const tail = Math.min(Math.max(progress - pulseTail, 0), 1)
+        const { a, b } = pulse
+
+        // A short bright segment that slides along the synapse.
+        pulse.geometry.setPositions([
+            a.x + (b.x - a.x) * tail, a.y + (b.y - a.y) * tail, a.z + (b.z - a.z) * tail,
+            a.x + (b.x - a.x) * head, a.y + (b.y - a.y) * head, a.z + (b.z - a.z) * head
+        ])
+
+        if (progress >= 1 && !pulse.arrived) {
+            pulse.arrived = true
+            activate(pulse.to)
+            spawnTapEffect(b, currentTime)
+
+            // The receiving neuron may pass the signal on, never straight back.
+            if (pulse.hops < maxHops && Math.random() < cascadeChance) {
+                const next = adjacency[pulse.to].filter(index => index !== pulse.from)
+                const branches = Math.random() < 0.3 ? 2 : 1
+                for (let n = 0; n < branches && next.length > 0; n++) {
+                    const pick = next.splice(Math.floor(Math.random() * next.length), 1)[0]
+                    firePulse(pulse.to, pick, currentTime, pulse.hops + 1)
+                }
+            }
         }
-        
-        animLine.line.visible = true
-        const adjustedElapsed = elapsed - animLine.delay
-        const progress = Math.min(adjustedElapsed / animLine.duration, 1)
-        
-        // Update the second vertex position to animate from A to B
-        const endX = animLine.vertexA.x + (animLine.vertexB.x - animLine.vertexA.x) * progress
-        const endY = animLine.vertexA.y + (animLine.vertexB.y - animLine.vertexA.y) * progress
-        const endZ = animLine.vertexA.z + (animLine.vertexB.z - animLine.vertexA.z) * progress
-        animLine.geometry.setPositions([animLine.vertexA.x, animLine.vertexA.y, animLine.vertexA.z, endX, endY, endZ])
-        
-        // Fade out near the end
-        if (progress > 0.7) {
-            animLine.line.material.opacity = 0.8 * (1 - (progress - 0.7) / 0.3)
-        }
-        
-        // Remove line after animation completes
-        if (progress >= 1) {
-            // Spawn tap effect at destination
-            spawnTapEffect(animLine.vertexB, currentTime)
-            
-            particleSphere.remove(animLine.line)
-            animLine.geometry.dispose()
-            animLine.line.material.dispose()
-            animatedLines.splice(i, 1)
+
+        if (progress >= 1 + pulseTail) {
+            particleSphere.remove(pulse.line)
+            pulse.geometry.dispose()
+            pulse.line.material.dispose()
+            pulses.splice(i, 1)
         }
     }
 }
 
 const spawnTapEffect = (position, currentTime) => {
-    // Create a circle outline with Line2 perpendicular to sphere surface
+    // Ring that expands in the plane facing outward from the network's centre.
     const segments = 32
     const circleGeometry = new LineGeometry()
-    const circlePositions = []
-    
-    // Calculate normal (radial direction from sphere center)
     const normal = new THREE.Vector3(position.x, position.y, position.z).normalize()
-    
-    // Create two perpendicular basis vectors for the circle plane
-    // Find an arbitrary vector not parallel to the normal
     const arbitrary = Math.abs(normal.x) > 0.1 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)
     const tangent1 = new THREE.Vector3().crossVectors(normal, arbitrary).normalize()
     const tangent2 = new THREE.Vector3().crossVectors(normal, tangent1).normalize()
-    
-    const initialRadius = 0.5 // Same as particle size
-    for (let i = 0; i <= segments; i++) {
-        const theta = (i / segments) * Math.PI * 2
-        const cos = Math.cos(theta)
-        const sin = Math.sin(theta)
-        
-        // Create circle in the plane perpendicular to normal
-        circlePositions.push(
-            position.x + (tangent1.x * cos + tangent2.x * sin) * initialRadius,
-            position.y + (tangent1.y * cos + tangent2.y * sin) * initialRadius,
-            position.z + (tangent1.z * cos + tangent2.z * sin) * initialRadius
-        )
+    const initialRadius = 0.5
+
+    const effect = {
+        geometry: circleGeometry,
+        position,
+        startTime: currentTime,
+        initialRadius,
+        maxRadius: initialRadius * 3,
+        segments,
+        tangent1,
+        tangent2
     }
-    
-    circleGeometry.setPositions(circlePositions)
-    const circleMaterial = new LineMaterial({ 
-        color: 0xffffff, 
+    circleGeometry.setPositions(ringPositions(effect, initialRadius))
+
+    const circleMaterial = new LineMaterial({
+        color: 0x7fe3ff,
         linewidth: tapEffectThickness,
-        transparent: true, 
-        opacity: 1,
+        transparent: true,
+        opacity: 0.9,
+        depthWrite: false,
         resolution: new THREE.Vector2(size.width, size.height)
     })
-    const circle = new Line2(circleGeometry, circleMaterial)
-    
-    particleSphere.add(circle)
-    
-    tapEffects.push({
-        circle: circle,
-        geometry: circleGeometry,
-        position: position,
-        startTime: currentTime,
-        initialRadius: initialRadius,
-        maxRadius: initialRadius * 4,
-        segments: segments,
-        tangent1: tangent1,
-        tangent2: tangent2
-    })
+    effect.circle = new Line2(circleGeometry, circleMaterial)
+    particleSphere.add(effect.circle)
+    tapEffects.push(effect)
+}
+
+const ringPositions = (effect, radius) => {
+    const positions = []
+    for (let j = 0; j <= effect.segments; j++) {
+        const theta = (j / effect.segments) * Math.PI * 2
+        const cos = Math.cos(theta)
+        const sin = Math.sin(theta)
+        positions.push(
+            effect.position.x + (effect.tangent1.x * cos + effect.tangent2.x * sin) * radius,
+            effect.position.y + (effect.tangent1.y * cos + effect.tangent2.y * sin) * radius,
+            effect.position.z + (effect.tangent1.z * cos + effect.tangent2.z * sin) * radius
+        )
+    }
+    return positions
 }
 
 const updateTapEffects = (currentTime) => {
     for (let i = tapEffects.length - 1; i >= 0; i--) {
         const effect = tapEffects[i]
-        const elapsed = currentTime - effect.startTime
-        const progress = Math.min(elapsed / tapEffectDuration, 1)
-        
-        // Expand the circle in the plane perpendicular to sphere surface
-        const currentRadius = effect.initialRadius + (effect.maxRadius - effect.initialRadius) * progress
-        const positions = []
-        
-        for (let j = 0; j <= effect.segments; j++) {
-            const theta = (j / effect.segments) * Math.PI * 2
-            const cos = Math.cos(theta)
-            const sin = Math.sin(theta)
-            
-            // Expand in the tangent plane (perpendicular to radial direction)
-            positions.push(
-                effect.position.x + (effect.tangent1.x * cos + effect.tangent2.x * sin) * currentRadius,
-                effect.position.y + (effect.tangent1.y * cos + effect.tangent2.y * sin) * currentRadius,
-                effect.position.z + (effect.tangent1.z * cos + effect.tangent2.z * sin) * currentRadius
-            )
-        }
-        effect.geometry.setPositions(positions)
-        
-        // Fade out
-        effect.circle.material.opacity = 1 - progress
-        
-        // Remove when complete
+        const progress = Math.min((currentTime - effect.startTime) / tapEffectDuration, 1)
+
+        effect.geometry.setPositions(ringPositions(effect, effect.initialRadius + (effect.maxRadius - effect.initialRadius) * progress))
+        effect.circle.material.opacity = 0.9 * (1 - progress)
+
         if (progress >= 1) {
             particleSphere.remove(effect.circle)
             effect.geometry.dispose()
@@ -233,26 +229,31 @@ const updateTapEffects = (currentTime) => {
     }
 }
 
-watch(rendererReady, async(new_value, old_value)=>{
-    if (new_value) {
-        
-        setInterval(()=>{
-            talk_effect()
-        }, 1000)
-        await sleep(1000)
-        name.value = true
-        await sleep(1000)
-
+// Evenly spread points on a shell (Fibonacci lattice) with a little jitter so it doesn't look machined.
+const shell = (count, radius) => {
+    const points = []
+    const golden = Math.PI * (3 - Math.sqrt(5))
+    for (let i = 0; i < count; i++) {
+        const y = 1 - (i / (count - 1)) * 2
+        const ring = Math.sqrt(1 - y * y)
+        const theta = golden * i
+        const point = new THREE.Vector3(Math.cos(theta) * ring, y, Math.sin(theta) * ring)
+        point.x += THREE.MathUtils.randFloatSpread(0.12)
+        point.y += THREE.MathUtils.randFloatSpread(0.12)
+        point.z += THREE.MathUtils.randFloatSpread(0.12)
+        points.push(point.normalize().multiplyScalar(radius))
     }
+    return points
+}
+
+const nearest = (index, candidates, count) => candidates
+    .filter(other => other !== index)
+    .sort((x, y) => nodes[index].distanceToSquared(nodes[x]) - nodes[index].distanceToSquared(nodes[y]))
+    .slice(0, count)
+
+watch(rendererReady, (ready) => {
+    if (ready) setInterval(talk_effect, 1000)
 })
-
-const scroll = ()=> {
-    gsap.to(window, { duration: 0.15, ease: "power1.inOut", scrollTo: "#titles"})
-}
-
-const sleep = (milliseconds) => {
-  return new Promise(resolve => setTimeout(resolve, milliseconds))
-}
 
 const talk_effect = ()=>{
     animationTimeline.to(camera.position, {
@@ -285,60 +286,47 @@ const init = () => {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.setSize(size.width, size.height)
 
-    // animation
+    // network
 
-    const geometry = new THREE.BufferGeometry()
-    const lineGeometry = new THREE.BufferGeometry();
-    var unpacked_vertices = []
-    var vertices = []
-    var lineVertices = []
-    // const material = new THREE.MeshNormalMaterial();
-    
     var radius = Math.min(30, size.width / 4);
+    const outer_nodes = total_nodes - inner_nodes
 
-    THREE.MathUtils.seededRandom(0.19144689152017236)
-    
-    for (let i = 1; i <= total_nodes; i ++){
-        
-        let vertex = new THREE.Vector3()
-        
-        var theta = THREE.MathUtils.randFloatSpread(360)
-        var phi = THREE.MathUtils.randFloatSpread(360)
+    nodes = [...shell(outer_nodes, radius), ...shell(inner_nodes, radius * 0.55)]
+    nodes.forEach((_, i) => emits("percentage", { percent: (i + 1) / total_nodes }))
 
-        vertex.x = radius * Math.sin(theta) * Math.cos(phi)
-        vertex.y = radius * Math.sin(theta) * Math.sin(phi)
-        vertex.z = radius * Math.cos(theta)
-    
-        unpacked_vertices.push(vertex.x)
-        unpacked_vertices.push(vertex.y)
-        unpacked_vertices.push(vertex.z)
+    // Wire each neuron to its nearest neighbours, and every inner neuron out to the shell.
+    const all = nodes.map((_, i) => i)
+    const outer = all.slice(0, outer_nodes)
+    const edges = new Set()
+    const connect = (x, y) => edges.add(x < y ? `${x}-${y}` : `${y}-${x}`)
+    all.forEach(i => nearest(i, all, neighbours).forEach(j => connect(i, j)))
+    all.slice(outer_nodes).forEach(i => nearest(i, outer, 1).forEach(j => connect(i, j)))
 
-        vertices.push(vertex)
-        globalVertices.push(vertex) // Store for animated lines
-
-        // This adds static lines
-        // if (THREE.MathUtils.randInt(1, 5)%5 == 0){
-        //     let random_start = THREE.MathUtils.randInt(0, vertices.length/10)
-        //     let random_amt = THREE.MathUtils.randInt(1, 3) // how many nodes can connect
-        //     let random_vertices = vertices.slice(random_start, random_start + random_amt)
-
-        //     for (let v of random_vertices){ // adding it separately because i need it to be unpacked
-        //         lineVertices.push(v.x)
-        //         lineVertices.push(v.y)
-        //         lineVertices.push(v.z)
-        //     }
-        // }
-
-        emits("percentage", { percent: i/total_nodes })
+    adjacency = nodes.map(() => [])
+    const synapseVertices = []
+    for (const edge of edges) {
+        const [x, y] = edge.split('-').map(Number)
+        adjacency[x].push(y)
+        adjacency[y].push(x)
+        synapseVertices.push(nodes[x].x, nodes[x].y, nodes[x].z, nodes[y].x, nodes[y].y, nodes[y].z)
     }
 
-    unpacked_vertices = new Float32Array(unpacked_vertices)
-    geometry.setAttribute('position', new THREE.BufferAttribute(unpacked_vertices, 3));
-    lineGeometry.setAttribute('position', new THREE.Float32BufferAttribute(lineVertices, 3));
-    const lineMaterial = new THREE.LineBasicMaterial({ color: '#2063ab', linewidth: lineThickness });  // White color for the lines
-    const lines = new THREE.LineSegments(lineGeometry, lineMaterial);
-    
-    // Create circular texture for points
+    const synapseGeometry = new THREE.BufferGeometry()
+    synapseGeometry.setAttribute('position', new THREE.Float32BufferAttribute(synapseVertices, 3))
+    const synapses = new THREE.LineSegments(synapseGeometry, new THREE.LineBasicMaterial({
+        color: '#2f7fc4',
+        transparent: true,
+        opacity: 0.28,
+        depthWrite: false
+    }))
+
+    // Neurons, coloured per vertex so each one can light up when it fires.
+    activation = new Float32Array(nodes.length)
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(nodes.flatMap(node => [node.x, node.y, node.z]), 3))
+    nodeColors = new THREE.Float32BufferAttribute(nodes.flatMap(() => [restColor.r, restColor.g, restColor.b]), 3)
+    geometry.setAttribute('color', nodeColors)
+
     const textureCanvas = document.createElement('canvas');
     textureCanvas.width = 32;
     textureCanvas.height = 32;
@@ -348,24 +336,20 @@ const init = () => {
     ctx.fillStyle = 'white';
     ctx.fill();
     const circleTexture = new THREE.CanvasTexture(textureCanvas);
-    
-    var particles = new THREE.Points(geometry, new THREE.PointsMaterial({ 
-        color: '#1dcdfe', 
-        size: 1,
+
+    var particles = new THREE.Points(geometry, new THREE.PointsMaterial({
+        size: 0.9,
         map: circleTexture,
+        vertexColors: true,
         transparent: true,
         alphaTest: 0.5
     }))
-    particles.boundingSphere = 50
-    
-    var renderGroup = new THREE.Group()
-    renderGroup.add(particles)
-    
+
     particleSphere = new THREE.Group()
-    particleSphere.add(renderGroup)
-    particleSphere.add(lines)
+    particleSphere.add(synapses)
+    particleSphere.add(particles)
     scene.add(particleSphere)
-    
+
     camera.lookAt(particleSphere.position)
     renderer.setAnimationLoop(render_loop);
 
@@ -383,8 +367,8 @@ const init = () => {
         renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
         
         // Update Line2 materials resolution
-        animatedLines.forEach(animLine => {
-            animLine.line.material.resolution.set(size.width, size.height)
+        pulses.forEach(pulse => {
+            pulse.line.material.resolution.set(size.width, size.height)
         })
         tapEffects.forEach(effect => {
             effect.circle.material.resolution.set(size.width, size.height)

@@ -1,6 +1,6 @@
 <template>
     <div class="overflow-y-hidden" ref="container" role="heading" aria-level="2">
-        <div class="text-[7vmin] text-header-accent font-uni overflow-y-hidden" ref="appear">
+        <div class="section-title text-header-accent font-uni overflow-y-hidden" ref="appear" :style="{ '--accent': `var(--accent-${accent})` }">
             {{ text }}
         </div>
     </div>
@@ -32,6 +32,11 @@ const props = defineProps({
     direction: {
         type: String,
         default: 'N'
+    },
+    // blue | violet | teal | amber | pink | green
+    accent: {
+        type: String,
+        default: 'blue'
     }
 })
 
@@ -57,7 +62,14 @@ onBeforeUnmount(() => media?.revert())
 
 
 <style scoped>
+.section-title {
+    font-size: clamp(1.75rem, 4.5vmin, 2.75rem);
+    line-height: 1.2;
+    letter-spacing: 0.01em;
+}
+
 .text-header-accent {
+    text-shadow: 0.04em 0.07em 0 var(--accent);
     text-transform: uppercase;
     position: relative;
     overflow: hidden;

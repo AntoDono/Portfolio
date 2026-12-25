@@ -1,19 +1,9 @@
 <template>
-    <div class="bg-primary z-30 relative flex flex-row gap-x-8 pt-6 justify-center items-center">
-        <!-- <div v-if="back" class="flex justify-center flex-row items-center gap-x-4">
-            <a :href="pages[index-1]">
-                <img class="h-8 w-8 rotate-180" src="~/assets/images/pageselect.png"/>
-            </a>
-            <label class="text-white font-bogart">Main</label>
+    <div class="bg-primary z-30 relative pt-16">
+        <div class="w-[80vw] mx-auto">
+            <navigatebutton v-if="back" :flip="false" :text="'Main'" :path="pages[index - 1]" id="left"/>
+            <navigatebutton v-if="forward" :flip="true" :text="'Projects'" :path="pages[index + 1]" id="right"/>
         </div>
-        <div v-if="forward" class="flex justify-center flex-row items-center gap-x-4">
-            <label class="text-white font-bogart">Projects</label>
-            <a :href="pages[index+1]">
-                <img class="h-8 w-8" src="~/assets/images/pageselect.png"/>
-            </a>
-        </div> -->
-        <navigatebutton v-if="back" :flip="false" :text="'Main'" :path="pages[index - 1]" id="left"/>
-        <navigatebutton v-if="forward" :flip="true" :text="'Projects'" :path="pages[index + 1]" id="right"/>
     </div>
 </template>
 

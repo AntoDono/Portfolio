@@ -2,7 +2,9 @@
   <NuxtLayout>
     <div class="w-full h-[90vh] bg-primary flex flex-col justify-center items-center">
       <h1 class="text-white font-bogart text-[5vmin]">Oops, page is not found!</h1>
-      <navigatebutton text="Go Back" />
+      <div class="w-[min(80vw,28rem)] mt-8">
+        <navigatebutton text="Home" />
+      </div>
     </div>
   </NuxtLayout>
 </template>

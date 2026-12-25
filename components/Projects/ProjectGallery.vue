@@ -81,7 +81,7 @@ defineExpose({ open })
     background: var(--secondary);
     color: white;
     border: 1px solid rgb(255 255 255 / 15%);
-    border-radius: 1rem;
+    border-radius: 2px;
     overscroll-behavior: contain;
 }
 
@@ -124,7 +124,7 @@ defineExpose({ open })
     place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 50%;
+    border-radius: 2px;
     border: 1px solid rgb(255 255 255 / 25%);
 }
 

@@ -16,6 +16,14 @@ html{
     --link: rgb(164, 164, 164);
     --primary: rgb(10, 10, 10);
     --secondary: rgb(28, 28, 28);
+
+    /* Accent set: one hue per section, reused for tech tags */
+    --accent-blue: #16aaff;
+    --accent-violet: #9b8cff;
+    --accent-teal: #3ddbc0;
+    --accent-amber: #ffb84d;
+    --accent-pink: #ff7eb6;
+    --accent-green: #8bdc6a;
 }
 
 ::-webkit-scrollbar {
@@ -30,7 +38,7 @@ html{
 /* Handle */
 ::-webkit-scrollbar-thumb {
     background: var(--link);
-    border-radius: 15px;
+    border-radius: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

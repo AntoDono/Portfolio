@@ -1,12 +1,12 @@
 <template>
   <div>
     <!-- Loading screen is just a visual overlay, content is always in DOM -->
-    <loading :percent="percent" @loading-complete="handleLoadingComplete"/>
+    <loading v-if="!booted" :percent="percent" @loading-complete="handleLoadingComplete"/>
     
     <!-- Content is always rendered for crawlers/scrapers -->
     <main>
       <Landing @percentage="handlePercent" :is-done-loading="isDoneLoading"/>
-      <Titles class="pt-48 pb-48" />
+      <Titles class="pt-28 pb-28" />
       <Featured/>
       <About />
       <Experience />
@@ -21,6 +21,9 @@ import Experience from "../components/Home/Experience.vue"
 
 const percent = ref(0)
 const isDoneLoading = ref(false)
+// Survives page switches but not a real reload, so the loader only plays on first arrival.
+const booted = useState('booted', () => false)
+const returning = booted.value
 
 const handlePercent = (data)=>{
   percent.value = data.percent
@@ -28,7 +31,13 @@ const handlePercent = (data)=>{
 
 const handleLoadingComplete = () => {
   isDoneLoading.value = true
+  booted.value = true
 }
+
+// Coming back from another page: no loader, start the landing animation right away.
+onMounted(() => {
+  if (returning) nextTick(() => { isDoneLoading.value = true })
+})
 
 // SEO Meta Tags and Structured Data
 useHead({

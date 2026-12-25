@@ -8,6 +8,8 @@
     font-family: Bogart;
     font-display: swap;
     src: url(../font/Bogart/Bogart-Regular-trial.woff2);
+    /* Trial cut draws a placeholder for 0-9, so leave digits to the next font in the stack. */
+    unicode-range: U+0-2F, U+3A-10FFFF;
 }
 
 @font-face {

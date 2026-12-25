@@ -2,23 +2,23 @@
     <article class="h-auto bg-primary flex justify-center items-start z-30 relative overflow-x-hidden px-4">
         <div class="flex justify-center items-center w-full max-w-[80vw] flex-wrap border-2 border-white pt-10 pb-10 px-6" ref="container">
             <div class="w-full max-w-[500px] basis-auto" ref="description">
-                <h3 class="text-white text-[3rem] font-bogart text-left journey-title">My Journey.</h3>
-                <p class="text-white font-montserrat pt-4 text-justify">
+                <h3 class="text-white text-[2.25rem] leading-tight font-bogart text-left journey-title">My Journey.</h3>
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     It all began with a TI-84 Plus Calculator, where I programmed my first text-based racecar game.
                 </p>
-                <p class="text-white font-montserrat pt-4 text-justify">
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     From there, my curiosity expanded — I built Discord bots, websites, and dove into competitive programming, achieving Platinum Division (Gold Rank) at
                     <nuxt-link to="http://usaco.org" class="underline decoration-dotted" target="_blank">USACO</nuxt-link>.
                 </p>
-                <p class="text-white font-montserrat pt-4">
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     Since then, I have explored the diverse field of Computer Science. From Machine Learning & Artificial Intelligence
                     to Web Development, I learned and utilized this skills to create end-to-end-user applications.
                 </p>
-                <p class="text-white font-montserrat pt-4">
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     Some of the languages and libraries I am familiar with are:
                 </p>
                 <div class="flex justify-center w-full">
-                    <ul class="text-white font-montserrat list-disc columns-2 sm:columns-3 pt-10">
+                    <ul class="text-white/75 font-montserrat list-disc columns-2 sm:columns-3 pt-10">
                         <li>Python</li>
                         <li>Java</li>
                         <li>Javascript</li>

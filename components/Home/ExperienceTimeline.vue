@@ -55,7 +55,7 @@ const entries = [
     },
     {
         date: '2025 – 2026',
-        title: 'Eleven hackathon wins',
+        title: '11 hackathon wins',
         story: 'At HackMIT, my team built tempoRoll, which adapts music therapy using live EEG data. At HackPrinceton, we won four awards for EdgeCart, a tool that helps grocers reduce food waste.'
     },
     {
@@ -142,7 +142,7 @@ onBeforeUnmount(() => media?.revert())
 .fill {
     left: calc(var(--spine-x) - 1px);
     width: 2px;
-    background: #16aaff;
+    background: var(--accent-teal);
     transform-origin: top;
     transform: scaleY(0);
 }
@@ -188,8 +188,8 @@ onBeforeUnmount(() => media?.revert())
 }
 
 .entry.reached .node {
-    background: #16aaff;
-    border-color: #16aaff;
+    background: var(--accent-teal);
+    border-color: var(--accent-teal);
     transform: scale(1.25);
 }
 
@@ -201,6 +201,10 @@ onBeforeUnmount(() => media?.revert())
     font-size: 0.88rem;
     line-height: 1.6;
     font-variant-numeric: tabular-nums;
+}
+
+.date {
+    color: var(--accent-teal);
 }
 
 .place {

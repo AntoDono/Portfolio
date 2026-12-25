@@ -9,37 +9,40 @@
         <header class="absolute z-10 flex flex-col w-full">
             <div class="w-full flex justify-center">
                 <h1>
-                    <scrambledtext text="Hello, I am Youwei" class="font-bbhs text-white text-4xl md:text-6xl" mode="wait-for-animation" :animate="isDoneLoading" :delay="0"/>
+                    <tokentext text="Hello, I am Youwei" class="font-bbhs text-white text-4xl md:text-6xl" :animate="isDoneLoading" :delay="700"/>
                 </h1>
             </div>
             <div class="w-full flex justify-center items-center flex-col gap-y-4">
                 <div class="mt-4">
-                    <scrambledtext text="APMA & CS" class="text-white font-fenix text-[5vmin] text-center sm:text-[3.5vmin]" mode="wait-for-animation" :animate="isDoneLoading" :delay="500"/>
-                    <scrambledtext text=" @ Brown University" class="font-fenix text-yellow-400 text-[5vmin] sm:text-[3.5vmin] text-center" mode="wait-for-animation" :animate="isDoneLoading" :delay="1000" @animation-complete="handleReady" />
+                    <tokentext text="APMA & CS" class="text-white font-fenix text-[5vmin] text-center sm:text-[3.5vmin]" :animate="isDoneLoading" :delay="1300"/>
+                    <tokentext text=" @ Brown University" class="font-fenix text-yellow-400 text-[5vmin] sm:text-[3.5vmin] text-center" :animate="isDoneLoading" :delay="1800" @animation-complete="handleReady" />
                 </div>
                 <Popup :show="t0" direction="E">
                     <div class="experience flex flex-col items-center gap-1.5 text-center font-fenix max-w-[92vw]">
                         <a
                             class="text-[4vmin] sm:text-[3.5vmin] text-white/95 leading-snug hover:text-accent1 focus-visible:text-accent1 transition-colors"
-                            href="mailto:youwei_zhen@brown.edu?subject=Let%27s%20fix%20that"
-                            title="Let's fix that"
-                        >Unemployed 😋</a>
-                        <p class="text-[3.2vmin] sm:text-[2.75vmin] text-white/50 leading-snug">
+                            href="mailto:youwei_zhen@brown.edu?subject=I%20have%20a%20side%20quest%20for%20you"
+                            title="I have a side quest for you"
+                        >Finding my next side quest 😋</a>
+                        <p class="text-[3.2vmin] sm:text-[2.75vmin] text-white/70 leading-snug">
                             Prev @
                             <a
                                 class="experience-link"
+                                style="--brand: var(--accent-amber)"
                                 href="https://www.amazon.com/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >Amazon</a>,
                             <a
                                 class="experience-link"
+                                style="--brand: var(--accent-blue)"
                                 href="https://www.spacex.com/"
                                 target="_blank"
                                 rel="noopener noreferrer"
                             >SpaceX</a>,
                             <a
                                 class="experience-link"
+                                style="--brand: var(--accent-teal)"
                                 href="https://www.refine.dev/"
                                 target="_blank"
                                 rel="noopener noreferrer"
@@ -124,15 +127,16 @@ const sleep = (milliseconds) => {
 
 <style scoped>
 .experience-link {
-    color: rgb(163 163 163);
+    color: white;
     text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.15);
-    text-underline-offset: 0.2em;
-    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.22em;
+    transition: color 0.2s ease;
 }
 
-.experience-link:hover {
-    color: var(--hover_link);
-    text-decoration-color: rgb(22 170 255 / 0.45);
+.experience-link:hover,
+.experience-link:focus-visible {
+    color: var(--brand);
 }
 </style>

@@ -1,11 +1,11 @@
 <template>
     <section class="bg-primary flex justify-center items-center pt-10 pb-10" aria-labelledby="featured-heading">
-        <div class="w-full px-6">
-            <div class="max-w-7xl mx-auto pb-20">
+        <div class="w-full">
+            <div class="w-[80vw] mx-auto pb-10">
                 <h2 id="featured-heading" class="sr-only">Featured On</h2>
-                <SectionHeader text="Featured on"/>
+                <SectionHeader text="Featured on" accent="amber"/>
             </div>
-            <div ref="container" class="carousel-container" role="region" aria-label="Featured achievements carousel">
+            <div ref="container" class="carousel-container mx-6 min-[901px]:mx-[10vw]" role="region" aria-label="Featured achievements carousel">
                 <div class="featured-carousel-wrapper translate-y-[100%] opacity-0" ref="appear">
                     <div class="featured-carousel">
                         <FeaturedCard 
@@ -184,12 +184,12 @@ onMounted(()=>{
 
 .carousel-container::-webkit-scrollbar-track {
     background: var(--secondary);
-    border-radius: 10px;
+    border-radius: 2px;
 }
 
 .carousel-container::-webkit-scrollbar-thumb {
     background: var(--hover_link);
-    border-radius: 10px;
+    border-radius: 2px;
 }
 
 .carousel-container::-webkit-scrollbar-thumb:hover {

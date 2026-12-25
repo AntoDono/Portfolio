@@ -1,6 +1,6 @@
 <template>
     <div class="overflow-y-hidden flex justify-center" ref="title">
-        <h3 class="text-[10vmin] text-white font-uni text-center text-title-accent" ref="text">{{ props.title }}</h3>
+        <h3 class="appellation text-white font-uni text-center text-title-accent" ref="text" :style="{ textShadow: `0.05em 0.1em 0 var(--accent-${accent})` }">{{ props.title }}</h3>
     </div>
 </template>
 
@@ -30,6 +30,10 @@ const props = defineProps({
     direction: {
         type: String,
         default: 'left'
+    },
+    accent: {
+        type: String,
+        default: 'blue'
     }
 })
 
@@ -57,6 +61,11 @@ onMounted(() => {
 </script>
 
 <style scoped>
+.appellation {
+    font-size: clamp(2rem, 6.5vmin, 4.5rem);
+    line-height: 1.25;
+}
+
 .stroke {
     -webkit-text-stroke-width: 1px;
     -webkit-text-stroke-color: white;

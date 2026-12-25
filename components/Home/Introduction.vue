@@ -2,18 +2,18 @@
     <article class="h-auto bg-transparent flex justify-center items-start z-20 relative">
         <div class="flex justify-around items-center w-[80vw] flex-wrap border-2 border-white pt-10 pb-10">
             <div class="pic-border pb-10 flex">
-                <img src="~/assets/images/youwei.jpeg" width="2800" height="2800" class="pic rounded-xl" alt="picture of youwei zhen" />
+                <img src="~/assets/images/youwei.jpeg" width="2800" height="2800" class="pic rounded-sm" alt="picture of youwei zhen" />
             </div>
             <div class="w-[500px] basis-auto pl-4" ref="description">
-                <h3 class="text-white text-[3rem] font-bogart text-left">I'm Youwei Zhen.</h3>
-                <p class="text-white font-montserrat">A builder at heart.</p>
-                <p class="text-white font-montserrat pt-4 text-justify">
+                <h3 class="text-white text-[2.25rem] leading-tight font-bogart text-left">I'm <span class="text-accent1">Youwei Zhen</span>.</h3>
+                <p class="text-white/75 font-montserrat pt-1">A builder at heart.</p>
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     Over the years, I've mastered various skills and used them to build projects that have won numerous hackathons and competitions. From robots that carry your laundry using computer vision, to AI-powered music therapy systems with real-time EEG monitoring for mental health conditions like schizophrenia, bipolar disorder, and ADHD.
                 </p>
-                <p class="text-white font-montserrat pt-4 text-justify">
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     Currently, I'm diving deep into machine learning and artificial intelligence, focusing on integrating these technologies into critical domains like healthcare and neuroscience.
                 </p>
-                <p class="text-white font-montserrat pt-4 text-justify">
+                <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     When I'm not grinding out my projects, you can often find me on the fencing piste or side questing.
                 </p>
             </div>
