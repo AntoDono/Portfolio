@@ -17,21 +17,43 @@
             </div>
             
             <!-- Mobile Hamburger -->
-            <button class="hamburger" @click="activate" ref="menu-button" :class="{ 'active': active }">
-                <span></span>
+            <button
+                class="hamburger"
+                type="button"
+                @click="toggle"
+                :class="{ 'active': active }"
+                :aria-expanded="active"
+                aria-controls="mobile-menu"
+                :aria-label="active ? 'Close menu' : 'Open menu'"
+            >
                 <span></span>
                 <span></span>
             </button>
         </div>
-        
+
         <!-- Mobile Menu -->
-        <div class="mobile-menu" :class="{ 'active': active }" ref="mobile-menu">
-            <nuxt-link to="/" class="mobile-nav-link" @click="activate">Home</nuxt-link>
-            <nuxt-link to="/#about" class="mobile-nav-link" @click="activate">About</nuxt-link>
-            <nuxt-link to="/#experience" class="mobile-nav-link" @click="activate">Journey</nuxt-link>
-            <nuxt-link to="/projects" class="mobile-nav-link" @click="activate">Projects</nuxt-link>
-            <a href="/resume.pdf" target="_blank" class="mobile-nav-link" @click="activate">Resume</a>
-            <a href="mailto:youwei_zhen@brown.edu" class="mobile-nav-link" @click="activate">Contact</a>
+        <div id="mobile-menu" class="mobile-menu" :class="{ 'active': active }" :inert="active ? null : ''">
+            <ol class="mobile-links">
+                <li v-for="(link, index) in links" :key="link.label" :style="{ '--i': index, '--accent': `var(--accent-${link.accent})` }">
+                    <a v-if="link.external" :href="link.to" :target="link.newTab ? '_blank' : null" class="mobile-nav-link" @click="close">
+                        <span class="index">{{ String(index + 1).padStart(2, '0') }}</span>
+                        <span class="label">{{ link.label }}</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                    <nuxt-link v-else :to="link.to" class="mobile-nav-link" @click="close">
+                        <span class="index">{{ String(index + 1).padStart(2, '0') }}</span>
+                        <span class="label">{{ link.label }}</span>
+                        <span class="arrow" aria-hidden="true">→</span>
+                    </nuxt-link>
+                </li>
+            </ol>
+            <div class="mobile-foot">
+                <a href="mailto:youwei_zhen@brown.edu" @click="close">youwei_zhen@brown.edu</a>
+                <div class="mobile-social">
+                    <a href="https://github.com/AntoDono" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://www.linkedin.com/in/youwei-zhen" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                </div>
+            </div>
         </div>
     </nav>
 </template>
@@ -53,34 +75,58 @@ export default {
             prevScrollpos: 0,
             currentScrollPos: 0,
             active: false,
+            links: [
+                { label: 'Home', to: '/', accent: 'blue' },
+                { label: 'About', to: '/#about', accent: 'violet' },
+                { label: 'Journey', to: '/#experience', accent: 'teal' },
+                { label: 'Projects', to: '/projects', accent: 'amber' },
+                { label: 'Resume', to: '/resume.pdf', accent: 'pink', external: true, newTab: true },
+                { label: 'Contact', to: 'mailto:youwei_zhen@brown.edu', accent: 'green', external: true },
+            ],
         }
     },
     mounted(){
         this.prevScrollpos = window.pageYOffset;
         this.currentScrollPos = window.pageYOffset;
         window.onscroll = this.scroll
+        window.addEventListener('keydown', this.onKey)
+        window.addEventListener('resize', this.onResize)
+    },
+    watch: {
+        active(open) {
+            document.body.style.overflow = open ? 'hidden' : ''
+        },
+        // covers back/forward and anything else that navigates without a tap on a link
+        '$route.fullPath'() {
+            this.close()
+        }
     },
     methods: {
         scroll(){
             this.currentScrollPos = window.pageYOffset;
-            if (this.prevScrollpos > this.currentScrollPos) {
+            if (this.active || this.prevScrollpos > this.currentScrollPos) {
                 this.$refs['menu-container'].style.top = "0";
             } else {
                 this.$refs['menu-container'].style.top = "-80px";
             }
             this.prevScrollpos = this.currentScrollPos;
         },
-        activate(){
+        toggle(){
             this.active = !this.active
-            
-            if (this.active) {
-                document.body.style.overflow = 'hidden'
-            } else {
-                document.body.style.overflow = ''
-            }
+        },
+        close(){
+            this.active = false
+        },
+        onKey(event){
+            if (event.key === 'Escape') this.close()
+        },
+        onResize(){
+            if (window.innerWidth > 800) this.close()
         }
     },
     beforeUnmount() {
+        window.removeEventListener('keydown', this.onKey)
+        window.removeEventListener('resize', this.onResize)
         document.body.style.overflow = ''
     }
 }
@@ -173,74 +219,174 @@ export default {
     color: var(--primary);
 }
 
-/* Hamburger Menu */
+/* Hamburger: two bars that cross into an X */
 .hamburger {
     display: none;
-    flex-direction: column;
-    justify-content: space-between;
-    width: 28px;
-    height: 20px;
+    position: relative;
+    width: 44px;
+    height: 44px;
+    margin-right: -8px; /* optical: bars line up with the content edge, tap target stays 44px */
     background: transparent;
     border: none;
     cursor: pointer;
     padding: 0;
-    z-index: 60;
 }
 
 .hamburger span {
-    width: 100%;
-    height: 3px;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 50%;
+    height: 2px;
+    margin-top: -1px;
     background: white;
-    border-radius: 3px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.hamburger span:nth-child(1) {
+    transform: translateY(-4px);
+}
+
+.hamburger span:nth-child(2) {
+    transform: translateY(4px);
 }
 
 .hamburger.active span:nth-child(1) {
-    transform: translateY(8.5px) rotate(45deg);
+    transform: rotate(45deg);
 }
 
 .hamburger.active span:nth-child(2) {
-    opacity: 0;
+    transform: rotate(-45deg);
 }
 
-.hamburger.active span:nth-child(3) {
-    transform: translateY(-8.5px) rotate(-45deg);
+.hamburger:focus-visible {
+    outline: 2px solid var(--accent-blue);
+    outline-offset: 2px;
 }
 
-/* Mobile Menu */
+/* Mobile menu: a sheet that drops from under the bar, so the logo and close button stay put */
 .mobile-menu {
-    position: fixed;
-    top: 0;
+    position: absolute;
+    top: 100%;
     left: 0;
     width: 100%;
-    height: 100vh;
+    height: calc(100vh - 100%);
+    height: calc(100dvh - 100%);
     background: var(--primary);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 2.5rem;
-    transform: translateX(-100%);
-    transition: transform 0.4s ease;
-    z-index: 40;
+    justify-content: space-between;
+    padding: 1.5rem 1.5rem 2rem;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
 }
 
 .mobile-menu.active {
-    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.25s ease;
+}
+
+.mobile-links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.mobile-links li {
+    border-bottom: 1px solid rgb(255 255 255 / 14%);
+    opacity: 0;
+    transform: translateY(0.75rem);
+}
+
+.mobile-menu.active .mobile-links li {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+    transition-delay: calc(0.06s + var(--i) * 0.04s);
 }
 
 .mobile-nav-link {
-    font-family: UniSans, sans-serif;
-    font-size: 1.75rem;
+    display: grid;
+    grid-template-columns: 2.5rem 1fr auto;
+    align-items: baseline;
+    padding: 1.1rem 0;
     color: white;
     text-decoration: none;
-    transition: all 0.3s ease;
-    font-weight: 600;
 }
 
-.mobile-nav-link:hover {
-    color: var(--hover_link);
-    transform: translateX(10px);
+.mobile-nav-link .index {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+}
+
+.mobile-nav-link .label {
+    font-family: UniSans, sans-serif;
+    font-weight: 600;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    text-transform: uppercase;
+    transition: color 0.2s ease;
+}
+
+.mobile-nav-link .arrow {
+    color: rgb(255 255 255 / 35%);
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.mobile-nav-link:hover .label,
+.mobile-nav-link:focus-visible .label,
+.mobile-nav-link:active .label,
+.mobile-nav-link.router-link-exact-active .label {
+    color: var(--accent);
+}
+
+.mobile-nav-link:hover .arrow,
+.mobile-nav-link:focus-visible .arrow,
+.mobile-nav-link:active .arrow {
+    color: var(--accent);
+    transform: translateX(4px);
+}
+
+.mobile-nav-link:focus-visible {
+    outline: none;
+}
+
+.mobile-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    padding-top: 2rem;
+    font-family: Montserrat, sans-serif;
+    font-size: 0.8rem;
+    color: rgb(255 255 255 / 60%);
+}
+
+.mobile-foot a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.mobile-foot a:hover,
+.mobile-foot a:focus-visible {
+    color: white;
+}
+
+.mobile-social {
+    display: flex;
+    gap: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hamburger span,
+    .mobile-menu,
+    .mobile-menu.active .mobile-links li {
+        transition: none;
+    }
 }
 
 @media (max-width: 800px) {
@@ -249,7 +395,7 @@ export default {
     }
 
     .hamburger {
-        display: flex;
+        display: block;
     }
     
     .navbar-content {
@@ -261,8 +407,8 @@ export default {
     .logo-text {
         font-size: 2rem;
     }
-    
-    .mobile-nav-link {
+
+    .mobile-nav-link .label {
         font-size: 1.5rem;
     }
 }

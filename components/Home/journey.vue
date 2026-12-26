@@ -1,7 +1,7 @@
 <template>
-    <article class="h-auto bg-primary flex justify-center items-start z-30 relative overflow-x-hidden px-4">
-        <div class="flex justify-center items-center w-full max-w-[80vw] flex-wrap border-2 border-white pt-10 pb-10 px-6" ref="container">
-            <div class="w-full max-w-[500px] basis-auto" ref="description">
+    <article class="h-auto bg-primary flex justify-center items-start z-30 relative overflow-x-hidden w-full min-[821px]:w-auto min-[821px]:px-4">
+        <div class="flex justify-center items-center w-full max-w-[80vw] flex-wrap border-2 border-white pt-10 pb-10 min-[821px]:px-6" ref="container">
+            <div class="w-full min-[821px]:max-w-[500px] basis-auto" ref="description">
                 <h3 class="text-white text-[2.25rem] leading-tight font-bogart text-left journey-title">My Journey.</h3>
                 <p class="text-white/75 font-montserrat pt-4 leading-relaxed">
                     It all began with a TI-84 Plus Calculator, where I programmed my first text-based racecar game.

@@ -8,7 +8,7 @@
         <!-- Content Layer -->
         <header class="absolute z-10 flex flex-col w-full">
             <div class="w-full flex justify-center">
-                <h1>
+                <h1 class="text-center px-4">
                     <tokentext text="Hello, I am Youwei" class="font-bbhs text-white text-4xl md:text-6xl" :animate="isDoneLoading" :delay="700"/>
                 </h1>
             </div>
@@ -20,7 +20,7 @@
                 <Popup :show="t0" direction="E">
                     <div class="experience flex flex-col items-center gap-1.5 text-center font-fenix max-w-[92vw]">
                         <a
-                            class="text-[4vmin] sm:text-[3.5vmin] text-white/95 leading-snug hover:text-accent1 focus-visible:text-accent1 transition-colors"
+                            class="text-[3.5vmin] sm:text-[3vmin] text-white/95 leading-snug hover:text-accent1 focus-visible:text-accent1 transition-colors"
                             href="mailto:youwei_zhen@brown.edu?subject=I%20have%20a%20side%20quest%20for%20you"
                             title="I have a side quest for you"
                         >Finding my next side quest 😋</a>

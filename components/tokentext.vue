@@ -104,4 +104,12 @@ onUnmounted(stop)
     margin-inline: 0.18em; /* keeps the two halves of a split word from reading as one id */
     opacity: 0.55;
 }
+
+/* Ids run wider than the words they stand for; shrink them on phones so the row doesn't wrap. */
+@media (max-width: 640px) {
+    .id {
+        font-size: max(0.4em, 10px); /* floor keeps the smaller lines legible */
+        margin-inline: 0.12em;
+    }
+}
 </style>

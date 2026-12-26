@@ -4,7 +4,7 @@
             <div class="pic-border pb-10 flex">
                 <img src="~/assets/images/youwei.jpeg" width="2800" height="2800" class="pic rounded-sm" alt="picture of youwei zhen" />
             </div>
-            <div class="w-[500px] basis-auto pl-4" ref="description">
+            <div class="w-full min-[821px]:w-[500px] basis-auto min-[821px]:pl-4" ref="description">
                 <h3 class="text-white text-[2.25rem] leading-tight font-bogart text-left">I'm <span class="text-accent1">Youwei Zhen</span>.</h3>
                 <p class="text-white/75 font-montserrat pt-1">A builder at heart.</p>
                 <p class="text-white/75 font-montserrat pt-4 leading-relaxed">

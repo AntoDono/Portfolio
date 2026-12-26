@@ -231,7 +231,7 @@ onMounted(()=>{
     
     .featured-carousel {
         gap: 1.25rem;
-        animation: scroll 10s linear infinite;
+        animation: scroll 36s linear infinite;
     }
 }
 

@@ -314,9 +314,9 @@ const init = () => {
     const synapseGeometry = new THREE.BufferGeometry()
     synapseGeometry.setAttribute('position', new THREE.Float32BufferAttribute(synapseVertices, 3))
     const synapses = new THREE.LineSegments(synapseGeometry, new THREE.LineBasicMaterial({
-        color: '#2f7fc4',
+        color: '#d6ecff',
         transparent: true,
-        opacity: 0.28,
+        opacity: 0.42,
         depthWrite: false
     }))
 
